@@ -5,3 +5,6 @@
 **.project
 **.settings/
 **.idea/
+**/.clj-kondo
+**/.cpcache
+**/.lsp
