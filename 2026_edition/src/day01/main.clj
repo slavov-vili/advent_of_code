@@ -1,19 +1,19 @@
 (ns day01.main
-  (:require [clojure.string :as str])
   (:require common))
+
+(def day "day01")
 
 (defn print-three
   "Prints the result of multiplying the first 3 values after sorting the sequence
    by frequency using the given comparator."
-  [^clojure.lang.IPersistentMap ids, ^Integer part, ^java.util.Comparator comp]
+  [ids, comp]
   (->> (frequencies ids)
        (sort-by val comp)
        (take 3)
        (map key)
-       (reduce *)
-       (printf "Part %d: %d\n" part)))
+       (reduce *)))
 
 (defn -main [& _args]
-  (let [ids (map parse-long (filter (complement str/blank?) (common/read-input "day01")))]
-  (print-three ids 1 >)
-  (print-three ids 2 <)))
+  (let [ids (common/read-longs day)]
+    (common/solve day 1 (fn [] (print-three ids >)))
+    (common/solve day 2 (fn [] (print-three ids <)))))
