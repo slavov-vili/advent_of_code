@@ -1,7 +1,7 @@
 (ns day01.main
   (:require common))
 
-(def day "day01")
+(def DAY "day01")
 
 (defn print-three
   "Prints the result of multiplying the first 3 values after sorting the sequence
@@ -14,6 +14,6 @@
        (reduce *)))
 
 (defn -main [& _args]
-  (let [ids (common/read-longs day)]
-    (common/solve day 1 (fn [] (print-three ids >)))
-    (common/solve day 2 (fn [] (print-three ids <)))))
+  (let [ids (common/read-longs DAY)]
+    (common/solve DAY 1 (fn [] (print-three ids >)))
+    (common/solve DAY 2 (fn [] (print-three ids <)))))
