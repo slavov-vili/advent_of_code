@@ -15,5 +15,5 @@
 
 (defn -main [& _args]
   (let [ids (common/read-longs DAY)]
-    (common/solve DAY 1 (fn [] (print-three ids >)))
-    (common/solve DAY 2 (fn [] (print-three ids <)))))
+    (common/solve1 DAY (fn [] (print-three ids >)))
+    (common/solve2 DAY (fn [] (print-three ids <)))))

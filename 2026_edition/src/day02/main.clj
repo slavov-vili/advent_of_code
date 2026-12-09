@@ -11,23 +11,40 @@
   :b 4,
   :v 5})
 
+(def START :r)
+
+(defn get-input
+  "Gets the day's input and parses it."
+  []
+  (->> (common/read-first-line DAY)
+    (map (comp keyword str)) ; NOTE: (keyword (str x))
+    (cons START)))
+
 (defn calc-distance
-  "Calculates the distance between two waypoints.
-
-  Note: Technically clojure seems to be able to deal with negative modulos,
-  but I ain't risking it"
-  [waypoint1, waypoint2]
+  "Calculates the distance between two waypoints."
+  [[waypoint1, waypoint2]]
   (let [n (count WAYPOINTS),
-        ordinal1 (get WAYPOINTS waypoint1),
-        ordinal2 (get WAYPOINTS waypoint2)]
-    (-> (- ordinal2 ordinal1)
-      (+ n)
-      ; FIXME: it has to be n+1, cos r->r = 6 steps?
-      (mod (+ n 1)))))
+        ordinal1 (WAYPOINTS waypoint1),
+        ordinal2 (WAYPOINTS waypoint2)
+        diff (- ordinal2 ordinal1)]
+    ; (println (str "W1: " waypoint1 " (" (keyword waypoint1) ") = " ordinal1))
+    ; (println (str "W2: " waypoint2 " (" (keyword waypoint2) ") = " ordinal2))
+    (if (zero? diff)
+        n
+        (-> (+ diff n) ;Note: Technically clojure seems to be able to deal with negative modulos, but I ain't risking it.
+            (mod n)))))
 
-; Idea:
-; 1. Create map from each character in the sequence (as KEWORD) to a digit, starting at 0
-; 2. Parse the input and map each digits do its num value
-; 3. Iterate over them, using modulo math to figure out steps (subtract on both sides, then add n and then mod n)
+(defn calc-program-distance
+  "Calculates the total distance travelled after processing a program."
+  [program]
+  (->> (partition 2 1 program)
+       (map calc-distance)
+       (reduce +)))
+
+; Idea for part 2:
+; 1. Map each waypoint in the program to its frequency
+; 2. While there is stuff in the map: max dist += (frequency of furthest waypoint - 1) * 6
+;   a. Make function which takes the current waypoint + a set of available ones and finds the one with the max distance
 (defn -main [& _args]
-  (throw (ex-info "TODO: Implement me" {:type :failure})))
+  (let [program (get-input)]
+    (common/solve1 DAY (fn [] (calc-program-distance program)))))

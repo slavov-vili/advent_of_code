@@ -5,23 +5,41 @@
 (defn solve
   "Solves the given puzzle, prints its output and saves it in the output file."
   [day, part, solver]
-  (let [output (format "Part %d: %s" part (solver))
+  (let [output (format "%s: %s" (name part) (solver))
         append? (case part
-                  1 false
-                  2 true
+                  :Part_1 false
+                  :Part_2 true
                   nil)]
     (case append?
-      nil (throw (ex-info (str "Invalid part: " part) {:type :failure}))
+      nil (throw (ex-info (format "Invalid part: %s" (name part)) {:type :failure}))
       (do
         (println output)
         (with-open [w (io/writer (format "src/%s/output.txt" day) :append append?)]
           (.write w (str output "\n")))))))
 
+(defn solve1
+  "Solves part 1 of a given day."
+  [day, solver]
+  (solve day :Part_1 solver))
+
+(defn solve2
+  "Solves part 2 of a given day."
+  [day, solver]
+  (solve day :Part_2 solver))
+
+
+
 (defn read-lines
-  "Reads the lines of the specified input file into a list."
+  "Reads the lines of a day's input file into a list."
   [day]
   (let [filepath (format "src/%s/input.txt" day)]
     (str/split-lines (slurp filepath))))
+
+(defn read-first-line
+  "Reads the first line of a day's input file."
+  [day]
+  (-> (read-lines day)
+    (get 0)))
 
 (defn read-lines-as
   "Maps the non-empty lines of the specified input file using a given function."
