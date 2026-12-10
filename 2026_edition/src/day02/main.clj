@@ -13,6 +13,8 @@
 
 (def START :r)
 
+(def MAX_WP_DIST (count WAYPOINTS))
+
 (defn get-input
   "Gets the day's input and parses it."
   []
@@ -23,12 +25,10 @@
 (defn calc-distance
   "Calculates the distance between two waypoints."
   [[waypoint1, waypoint2]]
-  (let [n (count WAYPOINTS),
+  (let [n MAX_WP_DIST,
         ordinal1 (WAYPOINTS waypoint1),
         ordinal2 (WAYPOINTS waypoint2)
         diff (- ordinal2 ordinal1)]
-    ; (println (str "W1: " waypoint1 " (" (keyword waypoint1) ") = " ordinal1))
-    ; (println (str "W2: " waypoint2 " (" (keyword waypoint2) ") = " ordinal2))
     (if (zero? diff)
         n
         (-> (+ diff n) ;Note: Technically clojure seems to be able to deal with negative modulos, but I ain't risking it.
@@ -41,10 +41,49 @@
        (map calc-distance)
        (reduce +)))
 
-; Idea for part 2:
-; 1. Map each waypoint in the program to its frequency
-; 2. While there is stuff in the map: max dist += (frequency of furthest waypoint - 1) * 6
-;   a. Make function which takes the current waypoint + a set of available ones and finds the one with the max distance
+(defn calc-freq-reduce
+  "Calculates how many steps between two waypoints should be skipped during optimization.
+
+  Optimization is done based on waypoint frequency, meaning that if there are n instances
+  of the next waypoint, we want to count (n-1) transitions between them.
+  This breaks when the next waypoint is the same as the current one (can only happen at the
+  start), because then the transition between the start and the next waypoint is counted twice."
+  [currentWP, nextWP]
+  (if (= currentWP nextWP)
+    2
+    1))
+
+(defn find-furthest-wp
+  "Finds the waypoint, which is furthest away from the current one."
+  [currentWP, wps]
+  (->> wps
+    (map (fn [w] [w, (calc-distance [currentWP w])]))
+    (sort-by second >)
+    (first)))
+
+(defn optimize-distance
+  "Calculates the maximum possible distance after rearranging the waypoints of a program."
+  [currentDist, currentWP, wpFrequencies]
+  (if (empty? wpFrequencies)
+    currentDist
+    (let [[nextWP, distToNext] (->> (keys wpFrequencies)
+                                (find-furthest-wp currentWP)),
+          freq-reduce (calc-freq-reduce currentWP nextWP),
+          nextDist (-> (wpFrequencies nextWP)
+                    (- freq-reduce)
+                    (* MAX_WP_DIST)
+                    (+ distToNext)
+                    (+ currentDist))
+          nextFreqs (dissoc wpFrequencies nextWP)]
+      (recur nextDist nextWP nextFreqs))))
+
+(defn calc-max-distance
+  "Just a helper function for triggering program optimization."
+  [program]
+  (->> (frequencies program)
+    (optimize-distance 0 START)))
+
 (defn -main [& _args]
   (let [program (get-input)]
-    (common/solve1 DAY (fn [] (calc-program-distance program)))))
+    (common/solve1 DAY (fn [] (calc-program-distance program)))
+    (common/solve2 DAY (fn [] (calc-max-distance program)))))
