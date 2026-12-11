@@ -1,6 +1,36 @@
 (ns common
+  (:require [clojure.core :as c])
   (:require [clojure.java.io :as io])
   (:require [clojure.string :as str]))
+
+(defn +
+  "Improves the + operator by supporting vectors."
+  [value1 value2]
+  (if (-> (vector? value1)
+          (and (vector? value2)))
+      (if (-> (count value1)
+              (= (count value2)))
+          (for [i (range (count value1))]
+            (+ (get i value1) (get i value2)))
+          (throw (ex-info (format "Cannot add vectors of different lengths: %d and %d"
+                            (count value1) (count value2))
+            {:type :failure})))
+      (if (-> (vector? value1)
+              (and (number? value2)))
+          (map (partial c/+ value2) value1)
+          ; FIXME: NPE
+          (c/+ value1 value2))))
+
+(defn inc
+  "Improves the inc function by supporting vectors."
+  [value]
+  (let [increment (vec (map (fn [_] 1) value)),
+        res (if (vector? value)
+            (+ value increment)
+            (c/inc value))]
+    (printf "inc %s = %s\n" value (vec res)) res))
+
+
 
 (defn solve
   "Solves the given puzzle, prints its output and saves it in the output file."
@@ -52,3 +82,10 @@
   "Parses the lines of the specified input file into a list of longs."
   [day]
   (read-lines-as day parse-long))
+
+(defn read-grid
+  "Parses the lines of the specified input file int a 2d grid."
+  [day]
+  (-> day
+    (read-lines-as vec)
+    (vec)))
