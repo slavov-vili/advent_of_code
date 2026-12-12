@@ -1,5 +1,5 @@
 (ns common
-  (:require [clojure.core :as c])
+  (:require [clojure.core :as core])
   (:require [clojure.java.io :as io])
   (:require [clojure.string :as str]))
 
@@ -11,15 +11,15 @@
       (if (-> (count value1)
               (= (count value2)))
           (for [i (range (count value1))]
-            (+ (get i value1) (get i value2)))
+            (+ (get value1 i) (get value2 i)))
           (throw (ex-info (format "Cannot add vectors of different lengths: %d and %d"
                             (count value1) (count value2))
             {:type :failure})))
       (if (-> (vector? value1)
               (and (number? value2)))
-          (map (partial c/+ value2) value1)
+          (map (partial core/+ value2) value1)
           ; FIXME: NPE
-          (c/+ value1 value2))))
+          (core/+ value1 value2))))
 
 (defn inc
   "Improves the inc function by supporting vectors."
@@ -27,8 +27,8 @@
   (let [increment (vec (map (fn [_] 1) value)),
         res (if (vector? value)
             (+ value increment)
-            (c/inc value))]
-    (printf "inc %s = %s\n" value (vec res)) res))
+            (core/inc value))]
+     res))
 
 
 

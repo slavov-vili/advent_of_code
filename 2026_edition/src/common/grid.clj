@@ -15,7 +15,7 @@
           (for [row (range height),
                 col (range width)]
             [row, col])))]
-    (printf "Positions of %s:\n%s\n" grid pos) pos))
+     pos))
 
 (defn valid-pos?
   "Checks whether the given position is valid for the given grid."

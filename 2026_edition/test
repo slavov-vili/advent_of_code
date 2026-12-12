@@ -1,0 +1,18 @@
+#!/bin/sh
+
+MAIN="$1"
+
+if [ -z $MAIN ]; then
+    echo "Usage: $(basename -- "$0") <path/to/main_file>"
+    exit 1
+fi
+
+CLJ=".clj"
+TEST="_test"
+FILENAME="$(basename -s $CLJ $MAIN)"
+DIR="$(dirname $MAIN)"
+
+TEST_FILE="${DIR}/${FILENAME}${TEST}${CLJ}"
+echo $TEST_FILE
+clojure -M "$TEST_FILE"
+
