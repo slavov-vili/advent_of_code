@@ -10,7 +10,7 @@
   "Checks if a given position of the grid is a tree."
   [pos grid]
   (let [res (= TREE (get-in grid pos))]
-    (printf "%s(%s) is a tree: %s\n" (get-in grid pos) pos, res)
+    ; (printf "%s[%s] is a tree: %s\n" (get-in grid pos) pos, res)
     res))
 
 (defn count-trees
@@ -23,15 +23,15 @@
 (defn is-square
   "Checks whether the two positions in the grid form a square."
   [[topLeft botRight] grid]
-  ; (printf "Corners: %s, %s\n" topLeft botRight)
+  ; (printf "Corners: %s, %s\n" (vec topLeft) (vec botRight))
   (let [[tlRow tlCol] topLeft,
         [brRow brCol] botRight,
         topRight [(min tlRow brRow) (max tlCol brCol)],
         botLeft  [(max tlRow brRow) (min tlCol brCol)]]
     (-> (is-tree topLeft grid)
+        (and (is-tree botRight grid))
         (and (is-tree topRight grid))
-        (and (is-tree botLeft  grid))
-        (and (is-tree botRight grid)))))
+        (and (is-tree botLeft  grid)))))
 
 (defn count-squares
   "Counts the number of squares with a given top left corner in the grid."
@@ -39,8 +39,8 @@
             (map (fn [pos] (count-squares pos grid)))
             (reduce +)))
   ([topLeft grid]
-    (->> (for [_ (range),
-                botRight (common/inc topLeft)
+    (->> (for [i (range),
+                :let [botRight (common/+ topLeft [(inc i) (inc i)])]
                 :while (g/valid-pos? botRight grid)]
             [topLeft botRight])
          (filter (fn [c] (is-square c grid)))
