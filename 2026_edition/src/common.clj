@@ -6,29 +6,32 @@
 (defn +
   "Improves the + operator by supporting vectors."
   [value1 value2]
-  (if (-> (vector? value1)
-          (and (vector? value2)))
-      (if (-> (count value1)
-              (= (count value2)))
-          (for [i (range (count value1))]
-            (+ (get value1 i) (get value2 i)))
-          (throw (ex-info (format "Cannot add vectors of different lengths: %d and %d"
-                            (count value1) (count value2))
-            {:type :failure})))
-      (if (-> (vector? value1)
-              (and (number? value2)))
-          (map (partial core/+ value2) value1)
-          ; FIXME: NPE
-          (core/+ value1 value2))))
+  (cond
+    (-> (vector? value1)
+        (and (vector? value2)))
+    (if (-> (count value1)
+            (= (count value2)))
+        (for [i (range (count value1))]
+          (+ (get value1 i) (get value2 i)))
+        (throw (ex-info (format "Cannot add vectors of different lengths: %d and %d"
+                          (count value1) (count value2))
+          {:type :failure})))
+
+    (-> (vector? value1)
+        (and (number? value2)))
+    (map (partial core/+ value2) value1)
+
+    :else (core/+ value1 value2)))
 
 (defn inc
   "Improves the inc function by supporting vectors."
   [value]
-  (let [increment (vec (map (fn [_] 1) value)),
-        res (if (vector? value)
-            (+ value increment)
-            (core/inc value))]
-     res))
+  (cond
+    (vector? value)
+    (let [increment (vec (map (fn [_] 1) value))]
+      (+ value increment))
+
+    :else (core/inc value)))
 
 
 

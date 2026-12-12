@@ -40,7 +40,7 @@
             (reduce +)))
   ([topLeft grid]
     (->> (for [i (range),
-                :let [botRight (common/+ topLeft [(inc i) (inc i)])]
+                :let [botRight (common/+ topLeft (inc i))]
                 :while (g/valid-pos? botRight grid)]
             [topLeft botRight])
          (filter (fn [c] (is-square c grid)))
