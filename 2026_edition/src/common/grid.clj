@@ -1,5 +1,15 @@
 (ns common.grid)
 
+(defn get-row
+  "Gets the row of a given position."
+  [pos]
+  (first pos))
+
+(defn get-col
+  "Gets the column of a given position."
+  [pos]
+  (second pos))
+
 (defn get-dimensions
   "Returns the dimensions of a grid."
   [grid]
@@ -17,9 +27,15 @@
             [row, col])))]
      pos))
 
+(defn get-positions-where
+  "Returns all positions of a grid, which match the given predicate."
+  [grid, pred]
+  (->> (get-positions grid)
+       (filter pred)))
+
 (defn valid-pos?
   "Checks whether the given position is valid for the given grid."
-  [pos grid]
+  [grid pos]
   (let [[row col] pos,
         [height width] (get-dimensions grid)]
     (-> (>= row 0)

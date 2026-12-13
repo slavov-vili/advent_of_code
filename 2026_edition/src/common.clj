@@ -3,6 +3,7 @@
   (:require [clojure.java.io :as io])
   (:require [clojure.string :as str]))
 
+; TODO: make this variadic
 (defn +
   "Improves the + operator by supporting vectors."
   [value1 value2]
@@ -23,6 +24,8 @@
 
     :else (core/+ value1 value2)))
 
+
+
 (defn inc
   "Improves the inc function by supporting vectors."
   [value]
@@ -32,6 +35,40 @@
       (+ value increment))
 
     :else (core/inc value)))
+
+
+
+(defn min-vector
+  "A helper method for doing vector minimum calculation."
+  [value1 value2 i]
+  (assert (or (vector? value1) (= nil value1)) "Value 1 must be a vector or nil!")
+  (assert (or (vector? value2) (= nil value1)) "Value 2 must be a vector or nil!")
+  (let [el1 (get value1 i),
+        el2 (get value2 i),
+        c (compare el1 el2)]
+        (cond
+          (= nil el2) value1
+          (= nil el1) value2
+
+          (< c 0) value1
+          (> c 0) value2
+
+          :else (min-vector value1 value2 (inc i)))))
+
+
+
+(defn min
+  "Improves the min function by supporting vectors."
+  ([value] value)
+  ([value1 value2]
+    (cond
+      (sequential? value1)
+      (if (sequential? value2)
+          (min-vector value1 value2 0)
+          (throw (ex-info (format "Cannot find the min of a vector and a %s" (type value2)) {:type :failure})))
+      :else (core/min value1 value2)))
+  ([value1 value2 & more]
+    (reduce min (min value1 value2) more)))
 
 
 
