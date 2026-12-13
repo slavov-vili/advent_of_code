@@ -7,4 +7,4 @@ if [ -z $DAY_NUM ]; then
     exit 1
 fi
 
-clojure -M -m "day$DAY_NUM.main"
+clojure -M --report stderr -m "day$DAY_NUM.main"

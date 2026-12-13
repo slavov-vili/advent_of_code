@@ -26,8 +26,8 @@
 
 (defn count-squares
   "Counts the number of squares with a given top left corner in the grid."
-  ([grid] (->> (g/get-positions grid)
-            (map (fn [pos] (count-squares grid pos)))
+  ([grid] (->> (g/get-positions-where grid (partial is-tree? grid))
+            (map (partial count-squares grid))
             (reduce +)))
   ([grid topLeft]
     (->> (for [i (range),
