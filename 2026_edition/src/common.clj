@@ -111,9 +111,14 @@
   (-> (read-lines day)
     (get 0)))
 
+(defn read-first-line-as
+  "Maps the first line of a day's input file using a given function."
+  [day mapper]
+  (mapper (read-first-line day)))
+
 (defn read-lines-as
   "Maps the non-empty lines of the specified input file using a given function."
-  [day, mapper]
+  [day mapper]
   (->> (read-lines day)
     (remove str/blank?)
     (map mapper)))
